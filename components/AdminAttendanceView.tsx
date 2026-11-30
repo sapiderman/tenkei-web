@@ -137,7 +137,7 @@ export default function AdminAttendanceView({ lang }: { lang: string }) {
             value={dojo}
             onChange={(e) => changeFilter(() => setDojo(e.target.value))}
             aria-label={t("attendance_dojo")}
-            className={"\"rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500\""}
+            className="rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           >
             <option value="">{t("attendance_filter_dojo_all")}</option>
             {DOJO_OPTIONS.map((d) => (
@@ -154,7 +154,7 @@ export default function AdminAttendanceView({ lang }: { lang: string }) {
               )
             }
             aria-label={t("attendance_col_status")}
-            className={"\"rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500\""}
+            className="rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           >
             <option value="">{t("attendance_filter_status_all")}</option>
             <option value="pending">{t("attendance_status_pending")}</option>
@@ -169,7 +169,7 @@ export default function AdminAttendanceView({ lang }: { lang: string }) {
               type="date"
               value={from}
               onChange={(e) => changeFilter(() => setFrom(e.target.value))}
-              className={"\"rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500\""}
+              className="rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </label>
           <label className="flex items-center gap-2 text-sm text-gray-700">
@@ -178,14 +178,14 @@ export default function AdminAttendanceView({ lang }: { lang: string }) {
               type="date"
               value={to}
               onChange={(e) => changeFilter(() => setTo(e.target.value))}
-              className={"\"rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500\""}
+              className="rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </label>
           <select
             value={size}
             onChange={(e) => changeFilter(() => setSize(Number(e.target.value)))}
             aria-label={t("admin_page_size")}
-            className={"\"rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500\""}
+            className="rounded-md border border-gray-300 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           >
             {PAGE_SIZES.map((n) => (
               <option key={n} value={n}>
@@ -348,7 +348,7 @@ export default function AdminAttendanceView({ lang }: { lang: string }) {
                   type="button"
                   onClick={() => setPage(page - 1)}
                   disabled={page <= 1}
-                  className={"\"rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40\""}
+                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("admin_prev")}
                 </button>
@@ -356,7 +356,7 @@ export default function AdminAttendanceView({ lang }: { lang: string }) {
                   type="button"
                   onClick={() => setPage(page + 1)}
                   disabled={page >= totalPages}
-                  className={"\"rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40\""}
+                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("admin_next")}
                 </button>

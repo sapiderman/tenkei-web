@@ -290,7 +290,7 @@ export default function AttendanceView({
                   type="button"
                   onClick={() => setPage(page - 1)}
                   disabled={page <= 1}
-                  className={"\"rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40\""}
+                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("admin_prev")}
                 </button>
@@ -298,7 +298,7 @@ export default function AttendanceView({
                   type="button"
                   onClick={() => setPage(page + 1)}
                   disabled={page >= totalPages}
-                  className={"\"rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40\""}
+                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("admin_next")}
                 </button>

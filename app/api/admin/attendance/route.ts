@@ -6,6 +6,6 @@ export async function GET(request: Request) {
   return forwardAuthed({
     path: `/v1/admin/attendance${search}`,
     request,
-    errorKey: "attendance_unavailable",
+    errorKey: "attendance_load_failed",
   });
 }

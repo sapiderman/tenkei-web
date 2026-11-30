@@ -5,6 +5,6 @@ export async function GET(request: Request) {
   return forwardAuthed({
     path: "/v1/attendance/instructors",
     request,
-    errorKey: "instructors_unavailable",
+    errorKey: "attendance_instructors_load_failed",
   });
 }
