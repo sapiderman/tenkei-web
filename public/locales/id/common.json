@@ -375,7 +375,7 @@
   "attendance_log_failed": "Gagal mencatat kehadiran. Coba lagi.",
   "attendance_loading": "Memuat kehadiran…",
   "attendance_load_failed": "Tidak dapat memuat kehadiran. Coba lagi nanti.",
-    "attendance_instructors_empty": "Belum ada instruktur yang terdaftar untuk dojo ini. Hubungi dojocho Anda untuk menambahkannya.",
+  "attendance_instructors_empty": "Belum ada instruktur yang terdaftar untuk dojo ini. Hubungi dojocho Anda untuk menambahkannya.",
   "attendance_instructors_load_failed": "Daftar instruktur tidak dapat dimuat. Tutup dialog ini dan coba lagi.",
   "attendance_empty": "Belum ada kehadiran. Ketuk “Catat kehadiran” untuk mencatat latihan pertama Anda.",
   "attendance_col_date": "Tanggal",

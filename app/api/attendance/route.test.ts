@@ -59,7 +59,8 @@ describe("POST /api/attendance (log proxy)", () => {
 
   it("forwards an empty body when the payload is not JSON (backend answers 400)", async () => {
     const mockFetch = vi.fn(
-      async () => new Response(JSON.stringify({ error: "bad" }), { status: 400 }),
+      async () =>
+        new Response(JSON.stringify({ error: "bad" }), { status: 400 }),
     );
     vi.stubGlobal("fetch", mockFetch);
 

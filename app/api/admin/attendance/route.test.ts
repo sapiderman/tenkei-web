@@ -38,7 +38,10 @@ describe("GET /api/admin/attendance (list proxy)", () => {
   it("403 passes through (insufficient role rendered client-side)", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ error: "forbidden" }), { status: 403 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: "forbidden" }), { status: 403 }),
+      ),
     );
 
     const { GET } = await import("./route");

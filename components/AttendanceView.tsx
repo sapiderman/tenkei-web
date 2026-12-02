@@ -62,7 +62,9 @@ export default function AttendanceView({
   const [error, setError] = useState<string | null>(null);
 
   // null until the dialog has loaded the roster, or after a failed load.
-  const [instructors, setInstructors] = useState<InstructorListResponse | null>(null);
+  const [instructors, setInstructors] = useState<InstructorListResponse | null>(
+    null,
+  );
   const [open, setOpen] = useState(false);
   const [dojo, setDojo] = useState(DOJO_OPTIONS[0]);
   const [instructor, setInstructor] = useState("");
@@ -113,15 +115,20 @@ export default function AttendanceView({
   // showModal() gives the focus trap and backdrop a phone-sized form needs;
   // Esc closes the dialog and onClose keeps `open` in sync.
   useEffect(() => {
-    if (open) {
-      dialogRef.current?.showModal();
+    const d = dialogRef.current;
+    if (!d) return;
+    // Esc already closed the dialog before onClose flips `open`, so a second
+    // close() would throw InvalidStateError.
+    if (open && !d.open) {
+      d.showModal();
       dojoSelect.current?.focus();
-    } else {
-      dialogRef.current?.close();
+    } else if (!open && d.open) {
+      d.close();
     }
   }, [open]);
 
-  const roster = (d: string) => (instructors ? mergeRoster(instructors, d) : []);
+  const roster = (d: string) =>
+    instructors ? mergeRoster(instructors, d) : [];
 
   function pickDojo(next: string) {
     setDojo(next);
@@ -152,6 +159,10 @@ export default function AttendanceView({
     });
     setSubmitting(false);
     if (!result.ok) {
+      if (result.status === 401) {
+        router.replace(`/${lang}/login?expired=1`);
+        return;
+      }
       const key =
         result.status === 409
           ? "attendance_duplicate"

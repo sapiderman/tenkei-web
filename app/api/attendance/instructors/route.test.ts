@@ -19,7 +19,11 @@ afterEach(() => {
 describe("GET /api/attendance/instructors", () => {
   it("forwards to the roster endpoint with the session cookie", async () => {
     const mockFetch = vi.fn(
-      async () => new Response(JSON.stringify({ instructors: { "Tenkei Mayapada": ["A"] } }), { status: 200 }),
+      async () =>
+        new Response(
+          JSON.stringify({ instructors: { "Tenkei Mayapada": ["A"] } }),
+          { status: 200 },
+        ),
     );
     vi.stubGlobal("fetch", mockFetch);
 
@@ -33,7 +37,9 @@ describe("GET /api/attendance/instructors", () => {
     expect(res.status).toBe(200);
     const [url, init] = mockFetch.mock.calls[0] as unknown[];
     expect(url).toBe("http://backend:3000/v1/attendance/instructors");
-    expect(((init as RequestInit).headers as Headers).get("Cookie")).toBe("tenkei_session=abc");
+    expect(((init as RequestInit).headers as Headers).get("Cookie")).toBe(
+      "tenkei_session=abc",
+    );
   });
 
   it("401s before touching the network when there is no session", async () => {
@@ -41,7 +47,9 @@ describe("GET /api/attendance/instructors", () => {
     vi.stubGlobal("fetch", mockFetch);
 
     const { GET } = await import("./route");
-    const res = await GET(new Request("http://localhost/api/attendance/instructors"));
+    const res = await GET(
+      new Request("http://localhost/api/attendance/instructors"),
+    );
 
     expect(res.status).toBe(401);
     expect(mockFetch).not.toHaveBeenCalled();

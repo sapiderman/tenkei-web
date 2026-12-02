@@ -375,7 +375,7 @@
   "attendance_log_failed": "出席を記録できませんでした。もう一度お試しください。",
   "attendance_loading": "出席を読み込み中…",
   "attendance_load_failed": "出席を読み込めませんでした。後でもう一度お試しください。",
-    "attendance_instructors_empty": "この道場の指導者はまだ登録されていません。道場長にご連絡ください。",
+  "attendance_instructors_empty": "この道場の指導者はまだ登録されていません。道場長にご連絡ください。",
   "attendance_instructors_load_failed": "指導者リストを読み込めませんでした。ダイアログを閉じて再度お試しください。",
   "attendance_empty": "まだありません。「出席を記録」をタップして初めての出席を記録しましょう。",
   "attendance_col_date": "日付",

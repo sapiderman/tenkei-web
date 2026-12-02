@@ -34,7 +34,9 @@ vi.mock("@/lib/api-client", () => api);
 import AdminAttendanceView from "./AdminAttendanceView";
 import type { AdminAttendanceRecord } from "@/lib/types";
 
-const row = (over: Partial<AdminAttendanceRecord> = {}): AdminAttendanceRecord => ({
+const row = (
+  over: Partial<AdminAttendanceRecord> = {},
+): AdminAttendanceRecord => ({
   id: 5,
   user_id: 7,
   user_name: "Eka",
@@ -80,9 +82,14 @@ describe("AdminAttendanceView", () => {
     );
     render(<AdminAttendanceView lang="en" />);
 
-    expect(await screen.findByText("attendance_no_location")).toBeInTheDocument();
+    expect(
+      await screen.findByText("attendance_no_location"),
+    ).toBeInTheDocument();
     const map = screen.getByRole("link", { name: "attendance_location_map" });
-    expect(map).toHaveAttribute("href", "https://maps.google.com/?q=-6.2,106.8");
+    expect(map).toHaveAttribute(
+      "href",
+      "https://maps.google.com/?q=-6.2,106.8",
+    );
     expect(map).toHaveAttribute("target", "_blank");
     expect(screen.getByText("±15 m")).toBeInTheDocument();
   });
@@ -93,10 +100,14 @@ describe("AdminAttendanceView", () => {
     api.adminConfirmAttendance.mockResolvedValue({ ok: true });
     render(<AdminAttendanceView lang="en" />);
 
-    await user.click(await screen.findByRole("button", { name: "attendance_confirm" }));
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_confirm" }),
+    );
     expect(api.adminConfirmAttendance).toHaveBeenCalledWith(5);
     expect(api.adminRejectAttendance).not.toHaveBeenCalled();
-    await waitFor(() => expect(api.adminListAttendance).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(api.adminListAttendance).toHaveBeenCalledTimes(2),
+    );
   });
 
   it("rejects with the record id", async () => {
@@ -105,21 +116,51 @@ describe("AdminAttendanceView", () => {
     api.adminRejectAttendance.mockResolvedValue({ ok: true });
     render(<AdminAttendanceView lang="en" />);
 
-    await user.click(await screen.findByRole("button", { name: "attendance_reject" }));
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_reject" }),
+    );
     expect(api.adminRejectAttendance).toHaveBeenCalledWith(5);
   });
 
   it("explains a 409 and still refreshes the list", async () => {
     const user = userEvent.setup();
     api.adminListAttendance.mockResolvedValue(listed([row()]));
-    api.adminConfirmAttendance.mockResolvedValue({ ok: false, status: 409, error: "" });
+    api.adminConfirmAttendance.mockResolvedValue({
+      ok: false,
+      status: 409,
+      error: "",
+    });
     render(<AdminAttendanceView lang="en" />);
 
-    await user.click(await screen.findByRole("button", { name: "attendance_confirm" }));
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_confirm" }),
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "attendance_already_decided",
     );
-    await waitFor(() => expect(api.adminListAttendance).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(api.adminListAttendance).toHaveBeenCalledTimes(2),
+    );
+  });
+
+  it("redirects to login instead of showing an error when the decision returns 401", async () => {
+    const user = userEvent.setup();
+    api.adminListAttendance.mockResolvedValue(listed([row()]));
+    api.adminConfirmAttendance.mockResolvedValue({
+      ok: false,
+      status: 401,
+      error: "",
+    });
+    render(<AdminAttendanceView lang="en" />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_confirm" }),
+    );
+
+    await waitFor(() =>
+      expect(mockRouter.replace).toHaveBeenCalledWith("/en/login?expired=1"),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("passes every filter to the list call", async () => {

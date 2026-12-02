@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup, waitFor, within } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import "@testing-library/jest-dom/vitest";
@@ -59,11 +65,18 @@ beforeEach(() => {
   api.getMyAttendance.mockResolvedValue(listed([]));
   api.getProfile.mockResolvedValue({ ok: false, status: 0 });
   // jsdom has <dialog> but no modal API; emulate the open attribute so role
-  // queries (and the component's onClose) behave like a browser.
+  // queries (and the component's onClose) behave like a browser. close()
+  // throws on an already-closed dialog, as the spec requires.
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
   HTMLDialogElement.prototype.close = function () {
+    if (!this.hasAttribute("open")) {
+      throw new DOMException(
+        "close() called on a closed dialog",
+        "InvalidStateError",
+      );
+    }
     this.removeAttribute("open");
     this.dispatchEvent(new Event("close"));
   };
@@ -75,7 +88,12 @@ describe("AttendanceView", () => {
   it("lists my attendance with status and who confirmed it", async () => {
     api.getMyAttendance.mockResolvedValue(
       listed([
-        record({ id: 2, status: "confirmed", confirmed_by_name: "Budi", confirmed_at: "2026-11-26T02:00:00Z" }),
+        record({
+          id: 2,
+          status: "confirmed",
+          confirmed_by_name: "Budi",
+          confirmed_at: "2026-11-26T02:00:00Z",
+        }),
         record(),
       ]),
     );
@@ -83,7 +101,9 @@ describe("AttendanceView", () => {
 
     const table = await screen.findByRole("table");
     expect(within(table).getAllByText("Tenkei Mayapada")).toHaveLength(2);
-    expect(within(table).getByText("attendance_status_confirmed")).toBeInTheDocument();
+    expect(
+      within(table).getByText("attendance_status_confirmed"),
+    ).toBeInTheDocument();
     expect(screen.getByText("attendance_status_pending")).toBeInTheDocument();
     expect(screen.getByText("attendance_confirmed_by")).toBeInTheDocument();
     expect(api.getMyAttendance).toHaveBeenCalledWith({ page: 1, size: 25 });
@@ -186,7 +206,9 @@ describe("AttendanceView", () => {
         instructor: "TBD",
       }),
     );
-    expect(await screen.findByText("attendance_logged_no_location")).toBeInTheDocument();
+    expect(
+      await screen.findByText("attendance_logged_no_location"),
+    ).toBeInTheDocument();
   });
 
   it("keeps the dialog open with the duplicate message on 409", async () => {
@@ -204,20 +226,31 @@ describe("AttendanceView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "attendance_duplicate",
     );
-    expect(screen.getByRole("button", { name: "attendance_cancel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "attendance_cancel" }),
+    ).toBeInTheDocument();
   });
 
   it("blocks logging when the dojo has no instructors in the roster", async () => {
     const user = userEvent.setup();
-    api.getInstructors.mockResolvedValue({ ok: true, data: { all: [], instructors: {} } });
+    api.getInstructors.mockResolvedValue({
+      ok: true,
+      data: { all: [], instructors: {} },
+    });
     render(<AttendanceView lang="en" role="user" />);
 
     await user.click(
       await screen.findByRole("button", { name: "attendance_log_button" }),
     );
-    expect(await screen.findByText("attendance_instructors_empty")).toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "attendance_instructor" })).toBeNull();
-    expect(screen.getByRole("button", { name: "attendance_confirm_button" })).toBeDisabled();
+    expect(
+      await screen.findByText("attendance_instructors_empty"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("combobox", { name: "attendance_instructor" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "attendance_confirm_button" }),
+    ).toBeDisabled();
     expect(api.logAttendance).not.toHaveBeenCalled();
   });
 
@@ -231,19 +264,28 @@ describe("AttendanceView", () => {
       },
     });
     render(<AttendanceView lang="en" role="user" />);
-    await user.click(await screen.findByRole("button", { name: "attendance_log_button" }));
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_log_button" }),
+    );
 
     // Default dojo has no dedicated instructors: only the shared one.
-    let options = within(await screen.findByRole("combobox", { name: "attendance_instructor" })).getAllByRole("option");
+    let options = within(
+      await screen.findByRole("combobox", { name: "attendance_instructor" }),
+    ).getAllByRole("option");
     expect(options.map((o) => o.textContent)).toEqual(["Shared Sensei"]);
 
     await user.selectOptions(
       screen.getByRole("combobox", { name: "attendance_dojo" }),
       "Tenkei Mayapada",
     );
-    const select = screen.getByRole("combobox", { name: "attendance_instructor" }) as HTMLSelectElement;
+    const select = screen.getByRole("combobox", {
+      name: "attendance_instructor",
+    }) as HTMLSelectElement;
     options = within(select).getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual(["Dedi Sensei", "Shared Sensei"]);
+    expect(options.map((o) => o.textContent)).toEqual([
+      "Dedi Sensei",
+      "Shared Sensei",
+    ]);
     expect(select.value).toBe("Dedi Sensei");
   });
 
@@ -258,7 +300,9 @@ describe("AttendanceView", () => {
     expect(
       await screen.findByText("attendance_instructors_load_failed"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "attendance_confirm_button" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "attendance_confirm_button" }),
+    ).toBeDisabled();
   });
 
   it("redirects to login when the session expired", async () => {
@@ -267,5 +311,37 @@ describe("AttendanceView", () => {
     await waitFor(() =>
       expect(mockRouter.replace).toHaveBeenCalledWith("/en/login?expired=1"),
     );
+  });
+
+  it("redirects to login instead of showing an error when logging returns 401", async () => {
+    const user = userEvent.setup();
+    api.logAttendance.mockResolvedValue({ ok: false, status: 401 });
+    render(<AttendanceView lang="en" role="user" />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_log_button" }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_confirm_button" }),
+    );
+
+    await waitFor(() =>
+      expect(mockRouter.replace).toHaveBeenCalledWith("/en/login?expired=1"),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("closes the dialog without throwing when Esc already closed it", async () => {
+    const user = userEvent.setup();
+    render(<AttendanceView lang="en" role="user" />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "attendance_log_button" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    // Esc in a browser: the dialog closes, then onClose syncs `open`.
+    (dialog as HTMLDialogElement).close();
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });

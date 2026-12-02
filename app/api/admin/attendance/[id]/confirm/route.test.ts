@@ -38,7 +38,10 @@ describe("PUT /api/admin/attendance/[id]/confirm", () => {
   it("409 passes through so the UI can say it was already decided", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ error: "decided" }), { status: 409 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: "decided" }), { status: 409 }),
+      ),
     );
 
     const { PUT } = await import("./route");

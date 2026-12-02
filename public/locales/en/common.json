@@ -375,7 +375,7 @@
   "attendance_log_failed": "Could not log attendance. Please try again.",
   "attendance_loading": "Loading attendance…",
   "attendance_load_failed": "Unable to load attendance. Please try again later.",
-    "attendance_instructors_empty": "No instructors are listed for this dojo yet. Contact your dojocho to add them.",
+  "attendance_instructors_empty": "No instructors are listed for this dojo yet. Contact your dojocho to add them.",
   "attendance_instructors_load_failed": "Could not load the instructor list. Close this dialog and try again.",
   "attendance_empty": "No attendance yet. Tap “Log attendance” to record your first visit.",
   "attendance_col_date": "Date",

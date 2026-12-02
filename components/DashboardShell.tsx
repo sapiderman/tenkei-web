@@ -20,13 +20,13 @@ export default function DashboardShell({
   lang: string;
   role: string;
   active:
-      | "profile"
-      | "edit"
-      | "twofactor"
-      | "attendance"
-      | "delete"
-      | "members"
-      | "adminAttendance";
+    | "profile"
+    | "edit"
+    | "twofactor"
+    | "attendance"
+    | "delete"
+    | "members"
+    | "adminAttendance";
   children: React.ReactNode;
 }) {
   const { t } = useTranslation(lang, "common");
