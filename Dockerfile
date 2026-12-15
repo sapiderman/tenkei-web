@@ -6,8 +6,10 @@
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app
 
-# Copy package files
+# Copy package files. The repo-local Yarn release is needed because corepack
+# resolves packageManager (yarn@4.13.0) from it instead of downloading.
 COPY package.json yarn.lock .yarnrc.yml ./
+COPY .yarn/releases/ ./.yarn/releases/
 
 # Enable Corepack to use Yarn version specified in package.json
 RUN corepack enable
