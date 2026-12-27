@@ -109,6 +109,23 @@ function rateLimitWindowMs(): number {
 }
 
 const RATE_LIMIT_MAP = new Map<string, { count: number; expiresAt: number }>();
+// Bound memory under spoofed-IP floods. Map iteration order is insertion order.
+const RATE_LIMIT_MAX_ENTRIES = 10_000;
+
+// shortcut: at the cap the oldest half of the live buckets lose their budget.
+// Evicting one entry per insert is O(map): a fresh iterator skips every
+// deleted slot ahead of the oldest key. An attacker who can spoof IPs already
+// gets a fresh bucket per request, so this grants nothing new. Move to KV if
+// this limiter ever stops being defense-in-depth.
+function makeRoom(): void {
+  if (RATE_LIMIT_MAP.size < RATE_LIMIT_MAX_ENTRIES) return;
+  const evict = RATE_LIMIT_MAP.size / 2;
+  let evicted = 0;
+  for (const oldest of RATE_LIMIT_MAP.keys()) {
+    RATE_LIMIT_MAP.delete(oldest);
+    if (++evicted === evict) break;
+  }
+}
 
 /**
  * Returns a rate-limit key derived from the client IP only.
@@ -141,6 +158,7 @@ export function isRateLimited(
   const existing = RATE_LIMIT_MAP.get(key);
 
   if (!existing || existing.expiresAt <= now) {
+    if (!existing) makeRoom();
     RATE_LIMIT_MAP.set(key, {
       count: 1,
       expiresAt: now + rateLimitWindowMs(),
