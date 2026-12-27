@@ -123,7 +123,7 @@ function makeRoom(): void {
   let evicted = 0;
   for (const oldest of RATE_LIMIT_MAP.keys()) {
     RATE_LIMIT_MAP.delete(oldest);
-    if (++evicted === evict) break;
+    if (++evicted >= evict) break;
   }
 }
 
