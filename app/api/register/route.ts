@@ -453,8 +453,8 @@ export async function POST(request: Request) {
     try {
       data = JSON.parse(responseText);
     } catch {
-      // Response was not JSON
-      data = { rawResponse: responseText };
+      // Never relay a non-JSON upstream body (edge error pages, traces)
+      data = {};
     }
 
     // Log backend errors for debugging in Vercel logs. Avoid logging raw payloads verbatim.
@@ -482,7 +482,11 @@ export async function POST(request: Request) {
       });
     }
 
-    return NextResponse.json(data, { status: response.status });
+    // 4xx JSON carries validation messages the form renders. Everything else
+    // is masked. The upstream text is already in the server log above.
+    return NextResponse.json(response.status >= 500 ? {} : data, {
+      status: response.status,
+    });
   } catch (error) {
     // Avoid logging the entire error object if it could contain sensitive env vars or stack traces in production.
     if (error instanceof Error) {
