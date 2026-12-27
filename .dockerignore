@@ -35,9 +35,8 @@ yarn-error.log*
 __tests__
 
 # Development files
-.env.local
-.env.development
-.env.development.local
+# Next copies .env and .env.production into the standalone image
+.env*
 
 # Documentation
 README.md
