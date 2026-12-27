@@ -337,3 +337,46 @@ describe("POST /api/register — length caps", () => {
     expect(error).toContain("Major is too long");
   });
 });
+
+describe("POST /api/register — upstream error masking", () => {
+  async function postAgainst(upstream: Response) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => upstream),
+    );
+    const POST = await importRoute();
+    const res = await POST(
+      registerRequest(validPayload(), `10.0.0.${ipCounter++}`),
+    );
+    return { status: res.status, text: await res.text() };
+  }
+
+  it("upstream 500 JSON → 500, upstream text hidden", async () => {
+    const { status, text } = await postAgainst(
+      new Response(JSON.stringify({ error: "sql: boom" }), { status: 500 }),
+    );
+    expect(status).toBe(500);
+    expect(text).not.toContain("boom");
+  });
+
+  it("upstream 403 HTML → 403, upstream text hidden", async () => {
+    const { status, text } = await postAgainst(
+      new Response("<html>cf 1020</html>", {
+        status: 403,
+        headers: { "Content-Type": "text/html" },
+      }),
+    );
+    expect(status).toBe(403);
+    expect(text).not.toContain("cf 1020");
+  });
+
+  it("upstream 409 JSON → 409, error relayed verbatim", async () => {
+    const { status, text } = await postAgainst(
+      new Response(JSON.stringify({ error: "email already registered" }), {
+        status: 409,
+      }),
+    );
+    expect(status).toBe(409);
+    expect(JSON.parse(text)).toEqual({ error: "email already registered" });
+  });
+});

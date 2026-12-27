@@ -19,6 +19,19 @@ const nextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        // API responses carry session data and PII. The proxy matcher skips
+        // /api, so these two headers are set here.
+        source: "/api/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
